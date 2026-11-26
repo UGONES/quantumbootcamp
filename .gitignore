@@ -1,0 +1,109 @@
+
+# ==========================================
+# DEPENDENCIES
+# ==========================================
+node_modules/
+.pnp/
+.pnp.cjs
+
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Never commit private credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# ==========================================
+# BUILD OUTPUTS
+# ==========================================
+dist/
+build/
+.output/
+.vercel/
+.next/
+out/
+coverage/
+
+# ==========================================
+# TYPESCRIPT
+# ==========================================
+*.tsbuildinfo
+
+# ==========================================
+# LOGS
+# ==========================================
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==========================================
+# OPERATING SYSTEM FILES
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ==========================================
+# EDITORS AND IDEs
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+tmp/
+temp/
+.cache/
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# ==========================================
+# DATABASE AND LOCAL DATA
+# ==========================================
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+
+# Keep database structure and migrations
+!database/
+!database/schema.sql
+!database/migrations/
+
+# ==========================================
+# GENERATED PACKAGES
+# ==========================================
+*.zip
+*.rar
+*.7z
+
+# ==========================================
+# LOCAL TEST FILES
+# ==========================================
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local

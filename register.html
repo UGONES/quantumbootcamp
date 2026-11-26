@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0F1E33"><title>Register — Quantum Eagles Bootcamp</title>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/assets/icon-192.png">
+<style>
+:root{--navy:#0F1E33;--navy2:#1A2E4A;--orange:#FF7A3D;--cream:#F4EFE6;--ink:#141414}*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--cream);font:15px/1.5 "Space Grotesk","Inter",Arial,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:24px 18px 60px}header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:60px;height:60px;object-fit:contain;border-radius:50%;background:var(--cream);padding:4px}
+header b{letter-spacing:.14em;font-size:18px;display:block}header small{color:var(--orange);letter-spacing:.18em;font-size:10px}
+.back{color:var(--orange);text-decoration:none;font-size:13px}h1{font-size:clamp(32px,6vw,42px);line-height:1.1;margin:18px 0 8px}h1 span{color:var(--orange)}
+.lead{color:#d9d3c7;margin:0 0 16px}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pills span{background:#ffffff0b;border:1px solid #ffffff22;border-radius:30px;padding:6px 12px;font-size:12px}.pills b{color:var(--orange)}
+fieldset{border:1px solid #ffffff22;background:#ffffff08;border-radius:14px;padding:18px;margin:0 0 16px}
+legend{padding:0 8px;color:var(--orange);font-size:12px;letter-spacing:.2em;font-weight:800}
+label{display:block;font-size:13px;margin:12px 0 5px;font-weight:650}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;padding:12px;border-radius:9px;border:1.5px solid #ffffff33;background:var(--navy2);color:var(--cream);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);border-color:var(--orange)}textarea{min-height:78px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.opts label{margin:0;font-weight:500;display:flex;gap:7px;align-items:center;background:var(--navy2);border:1.5px solid #ffffff33;border-radius:30px;padding:8px 13px;cursor:pointer;font-size:13px}
+.opts input{accent-color:var(--orange)}.opts label:has(input:checked){border-color:var(--orange);background:#ff7a3d25}
+.err{display:none;color:#ffaaa0;font-size:12px;margin-top:4px}.field.bad .err{display:block}.field.bad>input,.field.bad>select{border-color:#ff7070}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:400}.consent input{margin-top:4px;accent-color:var(--orange);width:18px;height:18px;flex:none}
+.info{background:var(--cream);color:var(--ink);border-radius:12px;padding:15px;margin-bottom:16px;font-size:13px}.info strong{color:#c94c0e}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:var(--orange);color:var(--ink);font:inherit;font-weight:850;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}#status{display:none;margin-top:14px;padding:13px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff22}#status.error{color:#ffb1a3}
+footer{text-align:center;margin-top:25px;font-weight:800;letter-spacing:.05em;font-size:13px}footer span{color:var(--orange)}footer small{display:block;font-weight:400;color:#aaa397;letter-spacing:0;margin-top:6px}
+@media(max-width:540px){.row{grid-template-columns:1fr}fieldset{padding:15px}}
+</style></head><body><main class="wrap">
+<header><img class="logo" src="/assets/quantum-eagles-logo.png" alt="Quantum Eagles logo"><div><b>QUANTUM EAGLES</b><small>EAGLES TECH · AFRICA'S DIGITAL BACKBONE</small></div></header>
+<a class="back" href="/">← Back to programme</a><h1>Reserve your <span>seat</span></h1>
+<p class="lead">Web Development Bootcamp for science and medical students and lecturers. Okofia, Nnewi, Anambra State.</p>
+<div class="pills"><span><b>6</b> weeks</span><span>Monday &amp; Saturday</span><span><b>₦1,666.67</b>/hour</span><span><b>60</b> total hours</span><span><b>50</b> seats</span></div>
+<form id="registration" novalidate>
+<fieldset><legend>ABOUT YOU</legend>
+<div class="field" id="nameField"><label for="name">Full name *</label><input id="name" type="text" autocomplete="name" required><div class="err">Enter your first and last name.</div></div>
+<div class="row"><div class="field" id="phoneField"><label for="phone">WhatsApp / phone *</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="080..." required><div class="err">Enter a valid Nigerian mobile number.</div></div>
+<div class="field" id="emailField"><label for="email">Email address *</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required><div class="err">Enter a valid email address. Flutterwave requires an email.</div></div></div>
+<div class="field" id="roleField"><label>I am a *</label><div class="opts"><label><input type="radio" name="role" value="Student"> Student</label><label><input type="radio" name="role" value="Lecturer"> Lecturer</label><label><input type="radio" name="role" value="Other"> Other</label></div><div class="err">Select one.</div></div>
+<div class="row"><div><label for="inst">School / institution</label><input id="inst" type="text" placeholder="e.g. CHS Okofia"></div><div><label for="dept">Department / course &amp; level</label><input id="dept" type="text" placeholder="e.g. Nursing, 300L"></div></div></fieldset>
+<fieldset><legend>YOUR GOALS</legend>
+<div class="field" id="goalField"><label>Why do you want to learn web development? *</label><div class="opts">
+<label><input type="checkbox" name="goal" value="Hobby"> Hobby</label><label><input type="checkbox" name="goal" value="Business"> Business</label><label><input type="checkbox" name="goal" value="Talent / skill"> Talent / skill</label><label><input type="checkbox" name="goal" value="Career"> Career</label><label><input type="checkbox" name="goal" value="Research / teaching"> Research / teaching</label></div><div class="err">Select at least one goal.</div></div>
+<div class="field" id="expField"><label for="exp">Coding experience *</label><select id="exp" required><option value="">Select…</option><option>None — complete beginner</option><option>Some — I have tried a little</option><option>Intermediate — I have built something</option></select><div class="err">Choose your experience level.</div></div>
+<div class="field" id="laptopField"><label>Will you bring your own laptop? *</label><div class="opts"><label><input type="radio" name="laptop" value="Yes"> Yes</label><label><input type="radio" name="laptop" value="No"> No</label><label><input type="radio" name="laptop" value="Not sure"> Not sure</label></div><div class="err">Select one.</div></div>
+<label for="idea">What would you like to build? (optional)</label><textarea id="idea" placeholder="A clinic website, a business page, a health app…"></textarea></fieldset>
+<fieldset><legend>PAYMENT TO RESERVE YOUR SEAT</legend>
+<div class="field" id="hoursField"><label for="hours">Choose the number of learning hours to pay for now *</label><select id="hours">
+<option value="1">1 hour — ₦1,666.67 (minimum payment)</option><option value="2">2 hours — ₦3,333.33</option><option value="3">3 hours — ₦5,000.00</option><option value="5">5 hours — ₦8,333.33</option><option value="10">10 hours — ₦16,666.67</option><option value="15">15 hours — ₦25,000.00</option><option value="30">30 hours — ₦50,000.00</option><option value="60">Full programme — ₦100,000.00</option></select></div>
+<div class="info"><strong>Programme fee:</strong> ₦100,000 for 60 learning hours (12 sessions × 5 hours). You must successfully pay for at least one hour (₦1,666.67) before a paid seat-reservation receipt can be issued. Flutterwave checkout displays the methods enabled for the account, including bank transfer where available. A pending transfer is not a confirmed reservation.</div></fieldset>
+<fieldset><div class="field" id="consentField"><label class="consent"><input id="consent" type="checkbox"><span>I agree that Quantum Eagles Ltd may use my details to process my registration, payment and programme-related communications. *</span></label><div class="err">Please give consent to continue.</div></div></fieldset>
+<button id="submitBtn" type="submit">Continue to secure payment</button><div id="status" role="status" aria-live="polite"></div></form>
+<footer>SOAR HIGH. <span>BUILD DEEP.</span> LEAD ALWAYS.<small>Quantum Eagles Ltd · quantumeagles.offcial@gmail.com</small></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),radio=n=>document.querySelector('input[name="'+n+'"]:checked')?.value||"";
+function mark(id,valid){$(id).classList.toggle("bad",!valid)}
+$("registration").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("name").value.trim(),raw=$("phone").value.trim(),email=$("email").value.trim();
+ const phone=raw.replace(/[\\s()-]/g,"").replace(/^\\+/,"").replace(/^0/,"234");
+ const role=radio("role"),goals=[...document.querySelectorAll('input[name="goal"]:checked')].map(x=>x.value);
+ const experience=$("exp").value,laptop=radio("laptop"),consent=$("consent").checked;
+ const checks={nameField:name.split(/\\s+/).length>=2,phoneField:/^234[789][01]\\d{8}$/.test(phone),
+ emailField:/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email),roleField:!!role,goalField:goals.length>0,
+ expField:!!experience,laptopField:!!laptop,consentField:consent};
+ let valid=true;for(const [id,pass] of Object.entries(checks)){mark(id,pass);valid=valid&&pass}
+ if(!valid){document.querySelector(".field.bad")?.scrollIntoView({behavior:"smooth",block:"center"});return}
+ const registration={name,phone,email,role,school:$("inst").value.trim(),department:$("dept").value.trim(),goals,experience,laptop,projectIdea:$("idea").value.trim(),hours:Number($("hours").value)};
+ const btn=$("submitBtn"),status=$("status");btn.disabled=true;btn.textContent="Preparing secure checkout…";
+ status.style.display="block";status.className="";status.textContent="Connecting securely to Flutterwave. Please do not close this page.";
+ try{const r=await fetch("/api/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(registration)});
+ const d=await r.json();if(!r.ok||!d.checkoutUrl)throw Error(d.error||"Could not start payment.");location.assign(d.checkoutUrl);
+ }catch(err){status.className="error";status.textContent=err.message||"Payment could not be started.";btn.disabled=false;btn.textContent="Try secure payment again"}
+});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script></body></html>
