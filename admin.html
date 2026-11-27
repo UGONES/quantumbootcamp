@@ -1,19 +1,98 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin reservations | Quantum Eagles</title>
-<style>:root{--navy:#0F1E33;--navy2:#1A2E4A;--orange:#FF7A3D;--cream:#F4EFE6}*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--cream);font:15px/1.5 system-ui,Arial}.wrap{max-width:1050px;margin:auto;padding:24px 18px 60px}h1 span{color:var(--orange)}.panel{background:#ffffff09;border:1px solid #ffffff22;border-radius:13px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{background:var(--navy2);padding:14px;border-radius:10px}.metric b{font-size:26px;display:block;color:var(--orange)}label{display:block;margin:10px 0 5px}input{width:100%;padding:12px;border:1px solid #ffffff33;border-radius:8px;background:var(--navy2);color:var(--cream)}button{background:var(--orange);border:0;border-radius:8px;padding:12px 16px;font-weight:800;cursor:pointer;margin-top:12px}.muted{color:#c7c1b7}.status{padding:12px;border-radius:8px;margin-top:12px;white-space:pre-wrap}.ok{color:#a6efb5}.bad{color:#ffb1a3}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}th,td{text-align:left;padding:9px;border-bottom:1px solid #ffffff20;vertical-align:top;overflow-wrap:anywhere}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style></head>
-<body><main class="wrap"><h1>QUANTUM EAGLES <span>ADMIN</span></h1><p class="muted">Private paid-seat register and receipt verification. Keep the administrator token confidential.</p>
-<section class="panel"><h2>Administrator access</h2><label for="token">Admin API token</label><input id="token" type="password" autocomplete="current-password" placeholder="Enter ADMIN_API_TOKEN"><button id="load">Load reservation register</button><div id="loadStatus" class="status" aria-live="polite"></div></section>
-<section class="panel"><h2>Verify receipt / payment</h2><p class="muted">Enter the issued QE-R receipt reference or the Flutterwave transaction ID. A transaction ID can be used when the student has not received a receipt yet.</p>
-<label for="receiptRef">Receipt reference</label><input id="receiptRef" placeholder="QE-R-..."><label for="transactionId">Flutterwave transaction ID</label><input id="transactionId" inputmode="numeric" placeholder="Transaction ID"><button id="verify">Verify against Flutterwave</button><div id="verifyStatus" class="status" aria-live="polite"></div></section>
-<section class="panel"><h2>Seat summary</h2><div id="summary" class="grid"><div class="metric">Paid seats<b>—</b></div><div class="metric">Active pending holds<b>—</b></div><div class="metric">Capacity issues<b>—</b></div></div></section>
-<section class="panel"><h2>Reservation register</h2><div class="tablewrap"><table><thead><tr><th>Status</th><th>Receipt</th><th>Student</th><th>Phone / email</th><th>Hours</th><th>Amount due</th><th>Flutterwave ID</th><th>Registered</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="muted">Authenticate to load records.</td></tr></tbody></table></div></section></main>
-<script>
-const $=id=>document.getElementById(id),token=()=>$("token").value.trim();
-function status(id,msg,ok){$(id).textContent=msg;$(id).className="status "+(ok?"ok":"bad")}
-$("load").onclick=async()=>{status("loadStatus","Loading…",true);try{const r=await fetch("/api/admin-reservations",{headers:{"x-admin-token":token()}}),d=await r.json();if(!r.ok)throw Error(d.error||"Access denied");
-const s=d.summary||{};$("summary").innerHTML=[["Paid seats",s.paid],["Active pending holds",s.pending],["Capacity issues",s.capacity_reached]].map(([k,v])=>"<div class='metric'>"+k+"<b>"+Number(v||0)+"</b></div>").join("");
-$("rows").innerHTML=(d.reservations||[]).map(x=>"<tr>"+[x.status,x.receipt_reference||"—",x.full_name,x.phone+" / "+x.email,x.hours,"₦"+Number(x.amount_due).toFixed(2),x.flutterwave_transaction_id||"—",new Date(x.created_at).toLocaleString()].map(v=>"<td>"+String(v??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</td>").join("")+"</tr>").join("")||"<tr><td colspan='8'>No reservations yet.</td></tr>";status("loadStatus","Register loaded.",true)
-}catch(e){status("loadStatus",e.message,false)}};
-$("verify").onclick=async()=>{status("verifyStatus","Verifying directly with Flutterwave…",true);try{const r=await fetch("/api/admin-verify",{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":token()},body:JSON.stringify({receipt_reference:$("receiptRef").value.trim(),transaction_id:$("transactionId").value.trim()})}),d=await r.json();if(!r.ok)throw Error(d.error||"Verification failed");
-const lines=["Reservation status: "+d.status,"Receipt reference: "+(d.receiptReference||"not issued"),"Student: "+d.student.name,"Email: "+d.student.email,"Phone: "+d.student.phone,"Hours: "+d.hours,"Amount due: ₦"+Number(d.amountDue).toFixed(2),"Amount paid: "+d.currency+" "+Number(d.amountPaid).toFixed(2),"Method: "+d.paymentType,"Flutterwave ID: "+d.transactionId,"Transaction reference: "+d.transactionReference];status("verifyStatus",lines.join("\\n"),!!d.verified);$("load").click()
-}catch(e){status("verifyStatus",e.message,false)}};
-</script></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Admin reservations | Quantum Eagles</title>
+    <style>
+        :root{--navy:#0F1E33;--navy2:#1A2E4A;--orange:#FF7A3D;--cream:#F4EFE6}
+        *{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--cream);font:15px/1.5 system-ui,Arial}
+        .wrap{max-width:1050px;margin:auto;padding:24px 18px 60px}h1 span{color:var(--orange)}
+        .panel{background:#ffffff09;border:1px solid #ffffff22;border-radius:13px;padding:18px;margin:16px 0}
+        .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{background:var(--navy2);padding:14px;border-radius:10px}
+        .metric b{font-size:26px;display:block;color:var(--orange)}label{display:block;margin:10px 0 5px}
+        input{width:100%;padding:12px;border:1px solid #ffffff33;border-radius:8px;background:var(--navy2);color:var(--cream)}
+        button{background:var(--orange);border:0;border-radius:8px;padding:12px 16px;font-weight:800;cursor:pointer;margin-top:12px}
+        .muted{color:#c7c1b7}.status{padding:12px;border-radius:8px;margin-top:12px;white-space:pre-wrap}.ok{color:#a6efb5}
+        .bad{color:#ffb1a3}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+        th,td{text-align:left;padding:9px;border-bottom:1px solid #ffffff20;vertical-align:top;overflow-wrap:anywhere}
+        @media(max-width:700px){.grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <h1>QUANTUM EAGLES <span>ADMIN</span></h1>
+        <p class="muted">Private paid-seat register and receipt verification. Keep the administrator token confidential.
+        </p>
+        <section class="panel">
+            <h2>Administrator access</h2><label for="token">Admin API token</label><input id="token" type="password"
+                autocomplete="current-password" placeholder="Enter ADMIN_API_TOKEN"><button id="load">Load reservation
+                register</button> <button id="clearToken" type="button">Clear token</button>
+            <div id="loadStatus" class="status" aria-live="polite"></div>
+        </section>
+        <section class="panel">
+            <h2>Verify receipt / payment</h2>
+            <p class="muted">Enter the issued QE-R receipt reference or the Flutterwave transaction ID. A transaction ID
+                can be used when the student has not received a receipt yet.</p>
+            <label for="receiptRef">Receipt reference</label><input id="receiptRef" placeholder="QE-R-..."><label
+                for="transactionId">Flutterwave transaction ID</label><input id="transactionId" inputmode="numeric"
+                placeholder="Transaction ID"><button id="verify">Verify against Flutterwave</button>
+            <div id="verifyStatus" class="status" aria-live="polite"></div>
+        </section>
+        <section class="panel">
+            <h2>Seat summary</h2>
+            <div id="summary" class="grid">
+                <div class="metric">Paid seats<b>—</b></div>
+                <div class="metric">Active pending holds<b>—</b></div>
+                <div class="metric">Expired holds<b>—</b></div>
+                <div class="metric">Capacity issues<b>—</b></div>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Reservation register</h2>
+            <div class="tablewrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Receipt</th>
+                            <th>Student</th>
+                            <th>Phone / email</th>
+                            <th>Hours</th>
+                            <th>Amount due / paid</th>
+                            <th>Flutterwave ID</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                        <tr>
+                            <td colspan="8" class="muted">Authenticate to load records.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id), token = () => $("token").value.trim();
+        function status(id, msg, ok) { $(id).textContent = msg; $(id).className = "status " + (ok ? "ok" : "bad") }
+        $("load").onclick = async () => {
+            status("loadStatus", "Loading…", true); try {
+                const r = await fetch("/api/admin-reservations", { headers: { "x-admin-token": token() } }), d = await r.json(); if (!r.ok) throw Error(d.error || "Access denied");
+                const s = d.summary || {}; $("summary").innerHTML = [["Paid seats", s.paid], ["Active pending holds", s.pending], ["Expired holds", s.expired], ["Capacity issues", s.capacity_reached]].map(([k, v]) => "<div class='metric'>" + k + "<b>" + Number(v || 0) + "</b></div>").join("");
+                $("rows").innerHTML = (d.reservations || []).map(x => "<tr>" + [x.status, x.receipt_reference || "—", x.full_name, x.phone + " / " + x.email, x.hours, "₦" + Number(x.amount_due).toFixed(2) + (x.amount_paid == null ? "" : " / ₦" + Number(x.amount_paid).toFixed(2)), x.flutterwave_transaction_id || "—", new Date(x.created_at).toLocaleString()].map(v => "<td>" + String(v ?? "—").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])) + "</td>").join("") + "</tr>").join("") || "<tr><td colspan='8'>No reservations yet.</td></tr>"; status("loadStatus", "Register loaded.", true)
+            } catch (e) { status("loadStatus", e.message, false) }
+        };
+        $("verify").onclick = async () => {
+            status("verifyStatus", "Verifying directly with Flutterwave…", true); try {
+                const r = await fetch("/api/admin-verify", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-token": token() }, body: JSON.stringify({ receipt_reference: $("receiptRef").value.trim(), transaction_id: $("transactionId").value.trim() }) }), d = await r.json(); if (!r.ok) throw Error(d.error || "Verification failed");
+                const lines = ["Reservation status: " + d.status, "Receipt reference: " + (d.receiptReference || "not issued"), "Student: " + d.student.name, "Email: " + d.student.email, "Phone: " + d.student.phone, "Hours: " + d.hours, "Amount due: ₦" + Number(d.amountDue).toFixed(2), "Amount paid: " + d.currency + " " + Number(d.amountPaid).toFixed(2), "Method: " + d.paymentType, "Flutterwave ID: " + d.transactionId, "Transaction reference: " + d.transactionReference]; status("verifyStatus", lines.join("\n"), !!d.verified); $("load").click()
+            } catch (e) { status("verifyStatus", e.message, false) }
+        };
+        $("clearToken").onclick = () => { $("token").value = ""; status("loadStatus", "Administrator token cleared from this page.", true) };
+    </script>
+</body>
+
+</html>

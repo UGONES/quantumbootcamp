@@ -1,21 +1,106 @@
-import type {VercelRequest,VercelResponse} from "@vercel/node";
-import {confirmPaidReservation,fetchFlutterwaveTransaction,getDb,readSignedReference,safeEqual} from "./_lib/payment";
-export default async function handler(req:VercelRequest,res:VercelResponse){
- if(req.method!=="POST")return res.status(405).json({error:"Method not allowed."});
- const secret=process.env.ADMIN_API_TOKEN||"";if(!secret||!safeEqual(secret,String(req.headers["x-admin-token"]||"")))return res.status(401).json({error:"Administrator authentication failed."});
- try{
-  const b=typeof req.body==="string"?JSON.parse(req.body):(req.body||{}),receipt=String(b.receipt_reference||"").trim(),id=String(b.transaction_id||"").trim(),sql=getDb();
-  let tx:any,ref="";
-  if(id){tx=await fetchFlutterwaveTransaction(id);ref=String(tx.tx_ref||"");}
-  else if(receipt){const found=await sql`SELECT flutterwave_transaction_id,tx_ref FROM qe_bootcamp_registrations WHERE receipt_reference=${receipt} LIMIT 1`;
-   if(!found[0])return res.status(404).json({verified:false,error:"Receipt reference not found in the Quantum Eagles register."});
-   ref=String(found[0].tx_ref);tx=await fetchFlutterwaveTransaction(String(found[0].flutterwave_transaction_id));
-  }else return res.status(400).json({error:"Enter a receipt reference or Flutterwave transaction ID."});
-  const signed=readSignedReference(ref,process.env.FLW_SECRET_KEY||"");if(!signed)return res.status(400).json({verified:false,error:"Not a valid Quantum Eagles payment reference."});
-  const linked=await sql`SELECT registration_id FROM qe_bootcamp_registrations WHERE registration_id=${signed.id} AND tx_ref=${ref} LIMIT 1`;
-  if(!linked[0])return res.status(404).json({verified:false,error:"Transaction is not linked to a Quantum Eagles registration."});
-  const result=await confirmPaidReservation(tx,ref,signed);
-  const rows=await sql`SELECT receipt_reference,full_name,email,phone,hours,amount_due,status,created_at FROM qe_bootcamp_registrations WHERE registration_id=${signed.id} LIMIT 1`,r=rows[0] as any;
-  return res.status(200).json({verified:result.result_status==="paid"&&!!result.receipt_reference,status:result.result_status,receiptReference:result.receipt_reference,student:{name:r.full_name,email:r.email,phone:r.phone},hours:Number(r.hours),amountDue:Number(r.amount_due),amountPaid:Number(tx.amount),currency:tx.currency,paymentType:tx.payment_type||"Flutterwave",transactionId:String(tx.id),transactionReference:ref,registeredAt:r.created_at});
- }catch(e){return res.status(400).json({verified:false,error:e instanceof Error?e.message:"Verification failed."});}
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import {
+    confirmPaidReservation,
+    fetchFlutterwaveTransaction,
+    getDb,
+    readSignedReference,
+    safeEqual
+} from "./_lib/payment";
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+    res.setHeader("Cache-Control", "no-store");
+    if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return res.status(405).json({ error: "Method not allowed." });
+    }
+
+    const adminToken = process.env.ADMIN_API_TOKEN || "";
+    const suppliedToken = String(req.headers["x-admin-token"] || "");
+    if (!safeEqual(adminToken, suppliedToken)) {
+        return res.status(401).json({ error: "Administrator authentication failed." });
+    }
+
+    try {
+        const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+        const receipt = String(body.receipt_reference || "").trim();
+        const transactionId = String(body.transaction_id || "").trim();
+        const sql = getDb();
+        let transaction: any;
+        let reference = "";
+
+        if (transactionId) {
+            transaction = await fetchFlutterwaveTransaction(transactionId);
+            reference = String(transaction.tx_ref || "");
+        } else if (receipt) {
+            const found = await sql`
+        SELECT flutterwave_transaction_id, tx_ref
+        FROM qe_bootcamp_registrations
+        WHERE receipt_reference = ${receipt}
+        LIMIT 1
+      `;
+            if (!found[0]) {
+                return res.status(404).json({ verified: false, error: "Receipt reference not found in the Quantum Eagles register." });
+            }
+            if (!found[0].flutterwave_transaction_id) {
+                return res.status(409).json({ verified: false, error: "This reservation has no linked successful Flutterwave transaction." });
+            }
+            reference = String(found[0].tx_ref);
+            transaction = await fetchFlutterwaveTransaction(String(found[0].flutterwave_transaction_id));
+        } else {
+            return res.status(400).json({ error: "Enter a receipt reference or Flutterwave transaction ID." });
+        }
+
+        const signed = readSignedReference(reference, process.env.FLW_SECRET_KEY || "");
+        if (!signed || String(transaction.tx_ref) !== reference) {
+            return res.status(400).json({ verified: false, error: "Not a valid Quantum Eagles payment reference." });
+        }
+
+        const linked = await sql`
+      SELECT registration_id
+      FROM qe_bootcamp_registrations
+      WHERE registration_id = ${signed.id} AND tx_ref = ${reference}
+      LIMIT 1
+    `;
+        if (!linked[0]) {
+            return res.status(404).json({ verified: false, error: "Transaction is not linked to a Quantum Eagles registration." });
+        }
+
+        const result = await confirmPaidReservation(transaction, reference, signed);
+        const rows = await sql`
+      SELECT receipt_reference, full_name, email, phone, hours, amount_due, amount_paid,
+             status, created_at, paid_at
+      FROM qe_bootcamp_registrations
+      WHERE registration_id = ${signed.id}
+      LIMIT 1
+    `;
+        const registration = rows[0] as any;
+        if (!registration) {
+            return res.status(404).json({ verified: false, error: "Registration record not found." });
+        }
+
+        return res.status(200).json({
+            verified: result.result_status === "paid" && !!result.receipt_reference,
+            status: result.result_status,
+            receiptReference: result.receipt_reference,
+            student: {
+                name: registration.full_name,
+                email: registration.email,
+                phone: registration.phone
+            },
+            hours: Number(registration.hours),
+            amountDue: Number(registration.amount_due),
+            amountPaid: Number(transaction.amount),
+            currency: transaction.currency,
+            paymentType: transaction.payment_type || "Flutterwave",
+            transactionId: String(transaction.id),
+            transactionReference: reference,
+            registeredAt: registration.created_at,
+            paidAt: registration.paid_at
+        });
+    } catch (error) {
+        return res.status(400).json({
+            verified: false,
+            error: error instanceof Error ? error.message : "Verification failed."
+        });
+    }
 }

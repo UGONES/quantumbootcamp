@@ -1,14 +1,50 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F1E33"><title>Reservation receipt — Quantum Eagles</title><link rel="manifest" href="/manifest.json">
-<style>:root{--navy:#0F1E33;--orange:#FF7A3D;--cream:#F4EFE6}*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--cream);font:16px/1.55 system-ui,Arial}.wrap{max-width:700px;margin:6vh auto;padding:20px}.panel{border:1px solid #ffffff2a;background:#ffffff0b;border-radius:16px;padding:24px}h1 span{color:var(--orange)}.muted{color:#c7c1b7}.ok{color:#9be3ae}.bad{color:#ffb1a3}.row{padding:9px 0;border-bottom:1px solid #ffffff20;display:flex;justify-content:space-between;gap:20px}.row span:first-child{color:#c7c1b7}.row strong{text-align:right;overflow-wrap:anywhere}button,a{display:inline-block;background:var(--orange);color:#111;padding:12px 16px;border-radius:9px;text-decoration:none;border:0;font-weight:700;cursor:pointer;margin:14px 8px 0 0}.secondary{background:#ffffff18;color:var(--cream)}@media print{body{background:white;color:#111}.panel{border:1px solid #999;background:white}.muted,.row span:first-child{color:#444}button,a{display:none}}</style></head>
-<body><main class="wrap"><div class="panel"><h1>QUANTUM EAGLES <span>BOOTCAMP</span></h1><p id="state" class="muted" role="status" aria-live="polite">Verifying payment directly with Flutterwave…</p><div id="receipt" hidden></div><a class="secondary" href="/">Return to programme</a></div></main>
-<script>
-(async()=>{const state=document.getElementById("state"),box=document.getElementById("receipt"),q=new URLSearchParams(location.search),id=q.get("transaction_id")||q.get("transactionId")||"",ref=q.get("tx_ref")||q.get("txRef")||"";
-if(!id||!ref){state.className="bad";state.textContent="The return link is missing the transaction ID or reference. For a bank transfer, wait for Flutterwave settlement and reopen the return link, or contact the organiser with your transaction details.";return}
-try{const response=await fetch("/api/verify-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transaction_id:id,tx_ref:ref})}),d=await response.json();
-if(!response.ok||!d.verified)throw Error(d.error||"Payment is not confirmed yet.");
-const rows=[["Reservation status","PAID · VERIFIED"],["Receipt reference",d.receiptReference],["Student",d.customer.name],["Email",d.customer.email],["Phone",d.customer.phone],["Amount paid","₦"+Number(d.amount).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})],["Learning hours paid",d.hours],["Payment method",d.paymentType],["Flutterwave transaction ID",d.transactionId],["Transaction reference",d.transactionReference]];
-box.hidden=false;box.innerHTML="<h2 class='ok'>Your seat reservation is confirmed</h2>"+rows.map(([k,v])=>"<div class='row'><span>"+k+"</span><strong>"+String(v??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</strong></div>").join("")+"<button id='print'>Print / Save receipt</button>";
-document.getElementById("print").onclick=()=>window.print();state.textContent="Payment verified directly against Flutterwave and the reservation database. Keep this receipt.";
-}catch(e){state.className="bad";state.textContent=(e.message||"Verification failed.")+" A paid receipt is not issued for pending, failed or insufficient payments. For bank transfer, wait for settlement and reload this page."}
-})();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0F1E33">
+    <title>Reservation receipt — Quantum Eagles</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <style>
+        :root{--navy:#0F1E33;--orange:#FF7A3D;--cream:#F4EFE6}*{box-sizing:border-box}
+        body{margin:0;background:var(--navy);color:var(--cream);font:16px/1.55 system-ui,Arial}
+        .wrap{max-width:700px;margin:6vh auto;padding:20px}.panel{border:1px solid #ffffff2a;background:#ffffff0b;border-radius:16px;padding:24px}
+        h1 span{color:var(--orange)}.muted{color:#c7c1b7}.ok{color:#9be3ae}.bad{color:#ffb1a3}
+        .row{padding:9px 0;border-bottom:1px solid #ffffff20;display:flex;justify-content:space-between;gap:20px}.row span:first-child{color:#c7c1b7}
+        .row strong{text-align:right;overflow-wrap:anywhere}
+        button,a{display:inline-block;background:var(--orange);color:#111;padding:12px 16px;border-radius:9px;text-decoration:none;border:0;font-weight:700;cursor:pointer;margin:14px 8px 0 0}
+        .secondary{background:#ffffff18;color:var(--cream)}
+        @media print{body{background:white;color:#111}.panel{border:1px solid #999;background:white}.muted,.row span:first-child{color:#444}button,a{display:none}}
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <div class="panel">
+            <h1>QUANTUM EAGLES <span>BOOTCAMP</span></h1>
+            <p id="state" class="muted" role="status" aria-live="polite">Verifying payment directly with Flutterwave…
+            </p>
+            <div id="receipt" hidden></div><button id="retry" class="secondary" type="button" hidden>Check payment
+                again</button><a class="secondary" href="/">Return to programme</a> <a class="secondary"
+                href="/privacy">Privacy</a>
+        </div>
+    </main>
+    <script>
+        (async () => {
+            const state = document.getElementById("state"), box = document.getElementById("receipt"), retry = document.getElementById("retry"), q = new URLSearchParams(location.search), id = q.get("transaction_id") || q.get("transactionId") || "", ref = q.get("tx_ref") || q.get("txRef") || "";
+            if (!id || !ref) { state.className = "bad"; state.textContent = "The return link is missing the transaction ID or reference. For a bank transfer, wait for Flutterwave settlement and reopen the return link, or contact the organiser with your transaction details."; return }
+            retry.hidden = false; retry.onclick = () => location.reload();
+            try {
+                const response = await fetch("/api/verify-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transaction_id: id, tx_ref: ref }) }), d = await response.json();
+                if (!response.ok || !d.verified) throw Error(d.error || "Payment is not confirmed yet.");
+                const rows = [["Reservation status", "PAID · VERIFIED"], ["Receipt reference", d.receiptReference], ["Student", d.customer.name], ["Email", d.customer.email], ["Phone", d.customer.phone], ["Amount paid", "₦" + Number(d.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })], ["Learning hours paid", d.hours], ["Payment method", d.paymentType], ["Flutterwave transaction ID", d.transactionId], ["Transaction reference", d.transactionReference]];
+                retry.hidden = true; box.hidden = false; box.innerHTML = "<h2 class='ok'>Your seat reservation is confirmed</h2>" + rows.map(([k, v]) => "<div class='row'><span>" + k + "</span><strong>" + String(v ?? "—").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])) + "</strong></div>").join("") + "<button id='print'>Print / Save receipt</button>";
+                document.getElementById("print").onclick = () => window.print(); state.textContent = "Payment verified directly against Flutterwave and the reservation database. Keep this receipt.";
+            } catch (e) { retry.hidden = false; state.className = "bad"; state.textContent = (e.message || "Verification failed.") + " A paid receipt is not issued for pending, failed or insufficient payments. For bank transfer, wait for settlement and reload this page." }
+        })();
+    </script>
+</body>
+
+</html>

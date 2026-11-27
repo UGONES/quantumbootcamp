@@ -4,6 +4,8 @@
   "description": "Quantum Eagles six-week web development bootcamp",
   "start_url": "/",
   "scope": "/",
+  "orientation": "portrait-primary",
+  "categories": ["education", "productivity"],
   "display": "standalone",
   "background_color": "#0F1E33",
   "theme_color": "#0F1E33",

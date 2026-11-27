@@ -1,66 +1,162 @@
-# Quantum Eagles Bootcamp website — v1.1.0
+# Quantum Eagles Bootcamp Website — v1.2.0
 
-## Included
-- `index.html`: supplied Quantum Eagles bootcamp flyer converted into a responsive landing page.
-- `register.html`: clean registration form with one-hour minimum payment selection.
-- `receipt.html`: issues a paid reservation receipt only after server-side verification.
-- `admin.html`: private administrator receipt verification and paid-seat register.
-- `api/`: TypeScript payment creation, transaction verification, webhook and administrator endpoints.
-- `database/schema.sql`: Neon PostgreSQL schema and atomic 50-seat allocation functions.
-- `manifest.json`, `sw.js`, `vercel.json`, assets and app icons.
+A static, responsive bootcamp website with a Vercel TypeScript API, Flutterwave hosted checkout, Neon PostgreSQL reservation ledger, paid-receipt verification, and a private administrator register.
 
-## Install on Windows
-Install Node.js 20+. Extract the ZIP, open PowerShell in the project folder and run:
+## Project structure
+
+```text
+.
+├── index.html                  # Original flyer/landing page, linked to registration
+├── register.html               # Registration and 1–60-hour payment form
+├── receipt.html                # Payment return page; receipt only after verification
+├── admin.html                  # Private reservation register and transaction verifier
+├── privacy.html                # Registration privacy notice
+├── terms.html                  # Registration/payment terms and launch disclosures
+├── offline.html                # PWA offline fallback
+├── manifest.json               # Installable web app metadata
+├── sw.js                       # Static-page cache; never caches payment/admin/receipt APIs
+├── vercel.json                 # Deployment and security headers
+├── api/
+│   ├── create-payment.ts        # Validates registration, holds seat, creates checkout
+│   ├── verify-payment.ts       # Independently verifies transaction and issues receipt
+│   ├── flutterwave-webhook.ts  # Handles asynchronous payment settlement
+│   ├── admin-reservations.ts   # Authenticated reservation register
+│   ├── admin-verify.ts         # Authenticated independent payment/receipt verification
+│   └── _lib/payment.ts         # Shared amount, signing, database and Flutterwave logic
+├── database/schema.sql         # PostgreSQL schema and atomic seat allocation functions
+├── assets/                     # Supplied Quantum Eagles logo and PWA icons
+└── scripts/check-project.mjs   # Dependency-free static smoke checks
+```
+
+## Requirements
+
+- Node.js 20 or newer.
+- A Vercel account/project.
+- A Neon PostgreSQL database (or compatible PostgreSQL endpoint supported by `@neondatabase/serverless`).
+- A Flutterwave merchant account with API credentials and the desired NGN payment methods enabled.
+
+## Local setup on Windows PowerShell
+
+Extract the ZIP, open PowerShell in the project root, then run:
 
 ```powershell
-cd "$HOME\Downloads\quantum-eagles-bootcamp-web-v1-1"
 npm install
-npm run typecheck
 Copy-Item .env.example .env.local
+npm run check
 npm run dev
 ```
 
-`npm install` installs production and development dependencies. `npm run install:dev` is also provided.
+`npm run check` runs the dependency-free project smoke checks and TypeScript type-check. `npm run dev` starts the Vercel development server. If PowerShell says scripts are blocked, use `npm.cmd` instead of `npm`.
 
-## Required database setup
-This version uses Neon PostgreSQL for persistent registrations and paid-seat records. Create a Neon project at https://neon.tech/, open its SQL Editor, run the complete `database/schema.sql`, and set the connection string as `DATABASE_URL` locally and in Vercel. Payment checkout will fail closed if the database is not configured.
+## Database setup (Neon)
 
-The SQL functions use a PostgreSQL advisory lock to allocate a maximum of 50 paid or active pending seats. A pending checkout holds a seat for two hours. Flutterwave bank-transfer instructions are configured to expire after one hour. If a payment succeeds after its hold expires and all seats have since been allocated, the record is marked `capacity_reached`; it must be reviewed promptly for refund/resolution and no reservation receipt is issued.
+1. Create a PostgreSQL project at https://neon.com/.
+2. Open the Neon SQL Editor.
+3. Run the complete `database/schema.sql` file. It is designed to be re-run and includes an upgrade for the `amount_paid` column from the earlier v1.1 schema.
+4. Copy the pooled connection string from Neon’s **Connect** dialog and place it in `DATABASE_URL` in `.env.local` and Vercel. Keep `sslmode=require`.
+5. Never put the database URL in browser JavaScript or commit `.env.local`.
 
-## Flutterwave and Vercel environment variables
-Configure all five variables in `.env.local` and Vercel Project Settings → Environment Variables:
-- `FLW_SECRET_KEY`: Flutterwave secret key (test key for testing).
-- `FLW_SECRET_HASH`: exact webhook secret hash configured in Flutterwave.
-- `DATABASE_URL`: Neon PostgreSQL connection string.
-- `ADMIN_API_TOKEN`: long, random administrator secret.
-- `SITE_URL`: deployed HTTPS origin, no trailing slash.
+The registration API also applies a database-backed limit of five valid registration attempts per network fingerprint per 15 minutes. It stores a keyed HMAC fingerprint rather than a plain IP address and purges rows older than one day when a later registration attempt runs the limiter. The database uses a PostgreSQL advisory transaction lock to serialize seat allocation. A seat counts as occupied when a reservation is paid or its pending checkout hold has not expired. The maximum is 50. Checkout holds last two hours; the bank-transfer instruction is configured for one hour. Expired holds stop consuming capacity but remain in the register for audit history.
 
-Configure the Flutterwave webhook URL as `https://YOUR-DOMAIN/api/flutterwave-webhook`. The webhook checks `verif-hash` and independently re-verifies the transaction with Flutterwave. Never expose server secrets in browser code or commit `.env` files.
+## Environment variables
 
-Deploy the project root to Vercel. Vercel serves the static HTML/assets and deploys TypeScript handlers under `/api`.
+Configure these in `.env.local` for local development and Vercel → Project → Settings → Environment Variables for Preview and Production as appropriate.
 
-## How students receive paid reservation receipts
-1. Student completes the registration form and selects 1–60 learning hours.
-2. Backend creates a signed transaction reference and a pending database record/seat hold.
-3. Student pays using a method offered by Flutterwave. Bank transfer is available only if enabled for the merchant/currency/account.
-4. Flutterwave redirects to `/receipt.html`.
-5. The page sends the transaction ID and reference to `/api/verify-payment`.
-6. Server checks Flutterwave transaction status is `successful`, currency is `NGN`, reference matches, and amount meets the selected hours.
-7. Database confirms the reservation and allocates the seat. Only then does the API return a unique `QE-R-...` receipt reference.
-Pending/failed transfers, screenshots and browser storage are not proof of payment. A pending bank transfer must settle successfully before a paid receipt is shown.
+| Variable | Purpose |
+|---|---|
+| `FLW_SECRET_KEY` | Flutterwave secret API key. Use test credentials before launch. |
+| `FLW_SECRET_HASH` | Exact webhook secret hash configured in Flutterwave settings. |
+| `DATABASE_URL` | Neon PostgreSQL pooled connection string. |
+| `ADMIN_API_TOKEN` | Private administrator API token. |
+| `SITE_URL` | Public site origin, e.g. `https://your-project.vercel.app`, with no trailing slash. |
 
-## How administrators verify a paid seat
-1. Open `https://YOUR-DOMAIN/admin.html`.
-2. Enter the `ADMIN_API_TOKEN` configured in Vercel.
-3. Click **Load reservation register** to see paid seats, pending holds and capacity issues.
-4. Enter a student's `QE-R-...` receipt reference or their Flutterwave transaction ID.
-5. Click **Verify against Flutterwave**. The server checks the real Flutterwave transaction, validates its signed Quantum Eagles reference, matches it to the database, and displays the student's name, amount, hours, payment method, transaction ID and receipt status.
-6. Independently cross-check in https://dashboard.flutterwave.com/ → Transactions when necessary. Search by transaction ID/reference and confirm successful status, NGN currency and amount. Do not accept screenshots or transfer slips alone.
+Generate an administrator token in PowerShell using Node.js:
 
-## Payment rules
-Programme fee is ₦100,000 for 60 hours. Minimum reservation payment is one hour = ₦1,666.67. Amounts are computed server-side. Only successful NGN transactions meeting the selected-hour amount can be receipted. The seat limit is enforced in the database, not browser storage.
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
 
-## Before going live
-Run `npm install` and `npm run typecheck`; apply the SQL schema; configure test credentials; test card, bank transfer, pending, failed, underpayment, invalid reference, duplicate webhook and administrator access; then switch to live credentials only after successful tests.
+Use the generated value as `ADMIN_API_TOKEN`. Do not use a value from a code sample. Keep all five values private. `FLW_SECRET_KEY` and `FLW_SECRET_HASH` are different credentials.
 
-The supplied flyer still has placeholders for the programme start date, venue and phone/WhatsApp number. These must be filled before launch. The source email is `quantumeagles.offcial@gmail.com`; confirm that its spelling is intentional.
+## Flutterwave configuration
+
+1. Start with Flutterwave test-mode credentials.
+2. Confirm the merchant account supports the intended NGN payment options. The request asks for `card`, `banktransfer`, `ussd`, and `account`; Flutterwave only displays methods enabled for the merchant and supported for the currency/region.
+3. In Flutterwave Dashboard → Settings → Webhooks, set the webhook URL to `https://YOUR-DOMAIN/api/flutterwave-webhook`.
+4. Configure a random webhook secret hash and copy the exact value into `FLW_SECRET_HASH`.
+5. Enable the relevant payment event notifications.
+6. Confirm the deployed `SITE_URL` matches the public HTTPS origin.
+
+The backend creates a signed unique `tx_ref`. It does not trust the browser return URL or webhook body as proof of payment: it re-queries Flutterwave’s transaction verification endpoint and checks successful status, NGN currency, transaction ID, exact reference and minimum amount before asking PostgreSQL to allocate a seat.
+
+## Reservation and receipt rules
+
+- The programme price is ₦100,000 for 60 learning hours. The hourly equivalent is ₦1,666.67; checkout amounts are rounded upward to whole naira to meet Flutterwave V3 amount requirements.
+- The server calculates the checkout amount as `ceil(100000 × selected hours ÷ 60)` in whole naira. It rounds upward to prevent underpayment and to match Flutterwave V3 Standard’s integer amount field.
+- The minimum checkout payment is one hour: ₦1,667 (the underlying hourly rate is ₦1,666.67).
+- The form permits 1–60 hours and requires registration details and privacy consent.
+- A pending checkout temporarily holds one of 50 seats.
+- A receipt reference (`QE-R-...`) is issued only after Flutterwave independently reports a successful NGN payment covering the selected hours and PostgreSQL successfully allocates a seat.
+- Pending bank transfers do not qualify. A student can use **Check payment again** on the return page after the transfer settles.
+- The webhook supports delayed settlement and independently verifies the transaction before updating the database.
+- If a successful payment arrives after all 50 seats are occupied, the row is flagged `capacity_reached`; no receipt is issued. The organiser must resolve this promptly, including any refund or alternative arrangement. The system does not automatically refund payments.
+
+## Administrator operations
+
+1. Open `/admin.html` on the deployed site.
+2. Enter the `ADMIN_API_TOKEN` from Vercel.
+3. Click **Load reservation register** to view paid seats, active holds, expired holds and capacity issues.
+4. Enter either a receipt reference or Flutterwave transaction ID and click **Verify against Flutterwave**.
+5. Confirm the displayed student, hours, amount, currency, payment method, transaction ID and reference.
+6. Independently cross-check in the Flutterwave Dashboard → Transactions when needed.
+7. Clear the token from the page when finished and close the browser tab. The admin page does not save the token to local storage.
+
+The admin endpoint is protected by a server-side token and responses are marked `no-store`. Do not share the token or publish it in source control.
+
+## Deploy to Vercel
+
+1. Push the project folder to a private or public Git repository (never include `.env.local`).
+2. Import the repository into Vercel; set the project root to this folder.
+3. Add all five environment variables for the target environment.
+4. Deploy. Vercel serves the HTML/assets and exposes the TypeScript files under `/api` as serverless functions.
+5. Run the SQL schema in Neon before testing checkout.
+6. Configure the Flutterwave webhook after the deployment URL is known.
+7. Test the complete flow with Flutterwave test credentials before switching to live credentials.
+
+## Test plan before launch
+
+| Test | Expected result |
+|---|---|
+| Missing required field / invalid email / invalid Nigerian phone | Registration rejected; no checkout created |
+| 1-hour selection | Checkout amount is ₦1,667 |
+| 2-hour selection | Checkout amount is ₦3,334 |
+| 3-hour selection | Checkout amount is ₦5,000 |
+| 5-hour selection | Checkout amount is ₦8,334 |
+| 60-hour selection | Checkout amount is ₦100,000 |
+| 0, negative, decimal or over-60 hours | API rejects request |
+| Consent omitted | API rejects request |
+| Five valid attempts from the same network fingerprint in 15 minutes | Further valid registration attempts return HTTP 429 |
+| All 50 seats held/paid | New reservation rejected |
+| Two users attempt the last seat concurrently | Only one pending reservation is created |
+| Flutterwave checkout creation fails definitively | Pending record marked failed; seat released |
+| Payment pending / bank transfer not yet settled | No receipt issued |
+| Successful payment, correct amount and reference | One seat allocated; receipt issued |
+| Underpayment, wrong currency, wrong transaction ID or altered reference | No receipt issued |
+| Duplicate webhook for the same successful transaction | Same reservation/receipt remains; no second seat allocated |
+| Same reference with a different transaction ID | Confirmation rejected |
+| Payment succeeds when capacity is full | `capacity_reached`; no automatic receipt; admin action required |
+| Invalid admin token | Admin API returns 401 |
+| Offline navigation | Cached programme pages/offline fallback work; payment endpoints remain unavailable |
+
+Run the local static checks with:
+
+```powershell
+npm run check:project
+npm run typecheck
+```
+
+A real payment test still requires valid Flutterwave test credentials, a reachable deployed HTTPS webhook, and the configured PostgreSQL database. Do not claim production payment readiness based only on local compilation.
+
+## Launch details that still require organiser confirmation
+
+The supplied flyer currently contains placeholders for the phone/WhatsApp number, exact venue and programme start date. The source email is `quantumeagles.offcial@gmail.com`; confirm that spelling is intentional before publication. The cancellation, refund, rescheduling and missed-session policy also needs an organiser-approved final version. These facts have deliberately not been invented in the project.

@@ -1,12 +1,14 @@
 {
   "name": "quantum-eagles-bootcamp-web",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
     "dev": "vercel dev",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit",
-    "install:dev": "npm install --include=dev"
+    "install:dev": "npm install --include=dev",
+    "check:project": "node scripts/check-project.mjs",
+    "check": "npm run check:project && npm run typecheck"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2"
@@ -16,6 +18,9 @@
     "@vercel/node": "^5.3.0",
     "typescript": "^5.8.3",
     "vercel": "^41.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "allowScripts": {
     "esbuild@0.14.47": true,
