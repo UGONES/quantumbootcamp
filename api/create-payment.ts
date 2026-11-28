@@ -64,7 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: `Select 1 to ${MAX_HOURS} hours.` });
     }
     if (name.length < 3 || name.length > 120 || name.split(" ").length < 2 ||
-      email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: "A full name and valid email are required." });
     }
     if (!/^234[789][01]\d{8}$/.test(phone)) {
@@ -85,9 +85,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const projectIdea = String(body.projectIdea || "").trim();
 
     if (!allowedRoles.has(role) || !allowedExperience.has(experience) ||
-      !allowedLaptop.has(laptop) || goals.length < 1 || goals.length > allowedGoals.size ||
-      goals.some((goal: string) => !allowedGoals.has(goal)) ||
-      school.length > 160 || department.length > 160 || projectIdea.length > 1500) {
+        !allowedLaptop.has(laptop) || goals.length < 1 || goals.length > allowedGoals.size ||
+        goals.some((goal: string) => !allowedGoals.has(goal)) ||
+        school.length > 160 || department.length > 160 || projectIdea.length > 1500) {
       return res.status(400).json({ error: "Review the programme and registration selections and try again." });
     }
 

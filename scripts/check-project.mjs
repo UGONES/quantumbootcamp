@@ -54,9 +54,20 @@ for (const amount of ["₦3,334", "₦5,000", "₦8,334", "₦16,667", "₦25,00
 const createPayment = fs.readFileSync(path.join(root, "api/create-payment.ts"), "utf8");
 if (!createPayment.includes("phone_number: phone")) errors.push("Flutterwave customer payload must use phone_number.");
 if (!createPayment.includes("qe_check_bootcamp_rate_limit")) errors.push("Registration API must apply the database-backed rate limit.");
-if (fs.readFileSync(path.join(root, "admin.html"), "utf8").includes('"₦₦"')) errors.push("Admin amount display contains a duplicated currency symbol.");
+const adminPage = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+if (adminPage.includes('"₦₦"')) errors.push("Admin amount display contains a duplicated currency symbol.");
+if (!adminPage.includes("async function readApiResponse(response)")) errors.push("Admin page must safely parse non-JSON API responses.");
+if (!adminPage.includes("The server returned a non-JSON response")) errors.push("Admin page must surface non-JSON server errors for diagnosis.");
+for (const [file, oldPath] of [["index.html", "/register.html"], ["index.html", "/privacy.html"], ["index.html", "/terms.html"], ["register.html", "/privacy.html"], ["register.html", "/terms.html"], ["receipt.html", "/privacy.html"]]) {
+  if (fs.readFileSync(path.join(root, file), "utf8").includes(oldPath)) errors.push(`${file} still contains old HTML route ${oldPath}.`);
+}
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+if (vercelConfig.cleanUrls !== true) errors.push("Vercel cleanUrls must be enabled.");
+for (const route of ["/admin", "/receipt"]) {
+  if (!vercelConfig.headers.some(rule => rule.source === route && rule.headers.some(header => header.key === "Cache-Control" && header.value.includes("no-store")))) errors.push(`Missing no-store security headers for ${route}.`);
+}
 if (!register.includes("consent:true")) errors.push("Registration form does not submit consent confirmation.");
-if (!register.includes("/privacy.html") || !register.includes("/terms.html")) errors.push("Registration form must link to privacy and payment terms.");
+if (!register.includes("/privacy") || !register.includes("/terms")) errors.push("Registration form must link to clean privacy and payment terms routes.");
 
 if (errors.length) {
   console.error("PROJECT CHECK FAILED");

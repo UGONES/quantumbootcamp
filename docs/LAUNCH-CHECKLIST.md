@@ -19,7 +19,7 @@
 - [ ] Set Flutterwave webhook URL to `https://YOUR-DOMAIN/api/flutterwave-webhook`.
 - [ ] Configure the same webhook secret hash in Flutterwave and Vercel.
 - [ ] Deploy the project root to Vercel.
-- [ ] Confirm HTTPS and that `/`, `/register.html`, `/privacy.html`, `/terms.html`, `/receipt.html` and `/admin.html` load.
+- [ ] Confirm HTTPS and that `/`, `/register`, `/privacy`, `/terms`, `/receipt` and `/admin` load.
 
 ## Test payments (Flutterwave test mode)
 

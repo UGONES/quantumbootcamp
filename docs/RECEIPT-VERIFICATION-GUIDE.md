@@ -2,9 +2,9 @@
 
 ## Student payment and receipt
 
-1. Complete `/register.html` and select 1–60 learning hours.
+1. Complete `/register` and select 1–60 learning hours.
 2. Pay through the Flutterwave hosted checkout. The minimum payment is one hour (₦1,667).
-3. Flutterwave returns the browser to `/receipt.html` with transaction details.
+3. Flutterwave returns the browser to `/receipt` with transaction details.
 4. The receipt page submits the transaction ID and signed reference to `/api/verify-payment`.
 5. The server retrieves the transaction directly from Flutterwave and validates its status, ID, reference, NGN currency and amount.
 6. PostgreSQL allocates the seat under an advisory lock. Only a successful allocation returns a `QE-R-...` receipt reference.
@@ -14,7 +14,7 @@ A screenshot, transfer slip, browser query string, checkout link or pending stat
 
 ## Administrator verification
 
-1. Open `/admin.html`.
+1. Open `/admin`.
 2. Enter the `ADMIN_API_TOKEN` configured in Vercel.
 3. Load the register and review paid, active pending, expired and capacity-reached records.
 4. Enter a `QE-R-...` receipt reference or Flutterwave transaction ID.

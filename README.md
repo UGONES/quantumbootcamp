@@ -103,7 +103,7 @@ The backend creates a signed unique `tx_ref`. It does not trust the browser retu
 
 ## Administrator operations
 
-1. Open `/admin.html` on the deployed site.
+1. Open `/admin` on the deployed site (the physical file remains `admin.html`).
 2. Enter the `ADMIN_API_TOKEN` from Vercel.
 3. Click **Load reservation register** to view paid seats, active holds, expired holds and capacity issues.
 4. Enter either a receipt reference or Flutterwave transaction ID and click **Verify against Flutterwave**.
@@ -111,7 +111,7 @@ The backend creates a signed unique `tx_ref`. It does not trust the browser retu
 6. Independently cross-check in the Flutterwave Dashboard → Transactions when needed.
 7. Clear the token from the page when finished and close the browser tab. The admin page does not save the token to local storage.
 
-The admin endpoint is protected by a server-side token and responses are marked `no-store`. Do not share the token or publish it in source control.
+The admin endpoint is protected by a server-side token and responses are marked `no-store`. Do not share the token or publish it in source control. The admin page reads API response text safely before parsing JSON, so Vercel-generated HTML/text errors are shown as diagnostic messages instead of an `Unexpected token` JSON parsing exception. If the API reports missing admin configuration, add `ADMIN_API_TOKEN` to the correct Vercel environment and redeploy. If it reports a register/database error, inspect `DATABASE_URL`, execute `database/schema.sql`, and review the `admin-reservations` function logs.
 
 ## Deploy to Vercel
 

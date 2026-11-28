@@ -38,3 +38,15 @@
 - Supplied Quantum Eagles logo and PWA icons in `assets/`.
 - Existing 50-seat programme concept, 60-hour/₦100,000 programme price, six-week schedule, original flyer copy and registration fields.
 - Existing static HTML + TypeScript Vercel API + PostgreSQL + Flutterwave architecture.
+
+
+## v1.2.1 cumulative fixes
+- `admin.html` — safely reads API response text, parses JSON only when valid, reports HTTP status and a short non-JSON response preview, and blocks empty-token submissions.
+- `api/admin-reservations.ts` — explicit missing-token configuration response, normalized token header handling, JSON/no-store headers, and safe logged database diagnostics.
+- `api/admin-verify.ts` — same explicit token/config handling and safe logged verification diagnostics.
+- `vercel.json` — enabled `cleanUrls`.
+- `index.html`, `register.html`, `receipt.html` — updated internal links to extensionless routes.
+- `api/create-payment.ts` — Flutterwave redirect now returns to `/receipt`.
+- `sw.js` — updated clean route cache paths, admin/receipt bypass, and cache version.
+- `README.md`, `RECEIPT-VERIFICATION-GUIDE.md`, `LAUNCH-CHECKLIST.md` — updated routes and troubleshooting.
+- `scripts/check-project.mjs`, `package.json`, `CHANGELOG.md` — expanded checks and versioned cumulative update.

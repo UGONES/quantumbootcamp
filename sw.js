@@ -34,7 +34,7 @@ self.addEventListener("fetch", event => {
   // Never cache payment, admin, receipt, or other API traffic.
   if (request.method !== "GET" || url.origin !== self.location.origin ||
       url.pathname.startsWith("/api/") ||
-      ["/receipt", "/admin"].includes(url.pathname)) {
+      ["/receipt", "/admin", "/receipt.html", "/admin.html"].includes(url.pathname)) {
     return;
   }
 

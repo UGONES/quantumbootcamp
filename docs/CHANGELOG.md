@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.1 — Admin API diagnostics and clean URLs
+- Fixed admin-page JSON parsing so Vercel text/HTML error responses produce useful HTTP diagnostics instead of `Unexpected token` exceptions.
+- Added explicit missing-`ADMIN_API_TOKEN` responses, no-store JSON headers, and server-side diagnostic logging for admin endpoints.
+- Kept the admin token exclusively in the request header and server environment; it is not stored in browser storage.
+- Enabled Vercel clean URLs and updated internal links, Flutterwave return URL, PWA cache paths, and cache version.
+- Updated launch and receipt-verification documentation and smoke checks.
+
+# Changelog
+
 ## 1.2.0 — cumulative completion and hardening
 
 - Preserved the supplied landing page/flyer, registration flow, assets, payment endpoints, receipt page and administrator page.
