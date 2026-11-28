@@ -1,3 +1,6 @@
+## v1.2.2
+- Fixed admin error rendering when an API returns a structured JSON error object; the page now displays its message/details instead of `[object Object]`.
+
 # Changelog
 
 ## v1.2.1 — Admin API diagnostics and clean URLs

@@ -58,6 +58,8 @@ const adminPage = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 if (adminPage.includes('"₦₦"')) errors.push("Admin amount display contains a duplicated currency symbol.");
 if (!adminPage.includes("async function readApiResponse(response)")) errors.push("Admin page must safely parse non-JSON API responses.");
 if (!adminPage.includes("The server returned a non-JSON response")) errors.push("Admin page must surface non-JSON server errors for diagnosis.");
+if (!adminPage.includes("function formatApiError(value)")) errors.push("Admin page must format structured API errors instead of displaying [object Object].");
+if (!adminPage.includes("formatApiError(data.error??data.message??data)")) errors.push("Admin API failures must pass structured error payloads through the formatter.");
 for (const [file, oldPath] of [["index.html", "/register.html"], ["index.html", "/privacy.html"], ["index.html", "/terms.html"], ["register.html", "/privacy.html"], ["register.html", "/terms.html"], ["receipt.html", "/privacy.html"]]) {
   if (fs.readFileSync(path.join(root, file), "utf8").includes(oldPath)) errors.push(`${file} still contains old HTML route ${oldPath}.`);
 }

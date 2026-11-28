@@ -78,6 +78,20 @@
     <script>
         const $ = id => document.getElementById(id), token = () => $("token").value.trim();
         function status(id, msg, ok) { $(id).textContent = msg; $(id).className = "status " + (ok ? "ok" : "bad") }
+        function formatApiError(value) {
+            if (value instanceof Error) return value.message;
+            if (typeof value === "string") return value;
+            if (value == null) return "The server returned an unspecified error.";
+            if (typeof value === "object") {
+                for (const key of ["message", "error_description", "detail", "error", "hint"]) {
+                    const candidate = value[key];
+                    if (typeof candidate === "string" && candidate.trim()) return candidate;
+                    if (candidate && typeof candidate === "object") { const nested = formatApiError(candidate); if (nested && nested !== "The server returned an unspecified error.") return nested; }
+                }
+                try { return JSON.stringify(value, null, 2) } catch { return "The server returned an unreadable error object." }
+            }
+            return String(value);
+        }
         async function readApiResponse(response) {
             const raw = await response.text();
             let data = {};
@@ -87,7 +101,7 @@
                     throw new Error(`The server returned a non-JSON response (HTTP ${response.status}). ${preview}`);
                 }
             }
-            if (!response.ok) throw new Error(data.error || data.message || `Request failed (HTTP ${response.status}).`);
+            if (!response.ok) { const detail = formatApiError(data.error ?? data.message ?? data); throw new Error(`Request failed (HTTP ${response.status}): ${detail}`) }
             return data;
         }
         $("load").onclick = async () => {
@@ -95,13 +109,13 @@
                 if (!token()) throw Error("Enter the ADMIN_API_TOKEN configured in Vercel."); const r = await fetch("/api/admin-reservations", { headers: { "x-admin-token": token(), "Accept": "application/json" }, cache: "no-store" }), d = await readApiResponse(r);
                 const s = d.summary || {}; $("summary").innerHTML = [["Paid seats", s.paid], ["Active pending holds", s.pending], ["Expired holds", s.expired], ["Capacity issues", s.capacity_reached]].map(([k, v]) => "<div class='metric'>" + k + "<b>" + Number(v || 0) + "</b></div>").join("");
                 $("rows").innerHTML = (d.reservations || []).map(x => "<tr>" + [x.status, x.receipt_reference || "—", x.full_name, x.phone + " / " + x.email, x.hours, "₦" + Number(x.amount_due).toFixed(2) + (x.amount_paid == null ? "" : " / ₦" + Number(x.amount_paid).toFixed(2)), x.flutterwave_transaction_id || "—", new Date(x.created_at).toLocaleString()].map(v => "<td>" + String(v ?? "—").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])) + "</td>").join("") + "</tr>").join("") || "<tr><td colspan='8'>No reservations yet.</td></tr>"; status("loadStatus", "Register loaded.", true)
-            } catch (e) { status("loadStatus", e.message, false) }
+            } catch (e) { status("loadStatus", formatApiError(e), false) }
         };
         $("verify").onclick = async () => {
             status("verifyStatus", "Verifying directly with Flutterwave…", true); try {
                 if (!token()) throw Error("Enter the ADMIN_API_TOKEN configured in Vercel."); const r = await fetch("/api/admin-verify", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "x-admin-token": token() }, cache: "no-store", body: JSON.stringify({ receipt_reference: $("receiptRef").value.trim(), transaction_id: $("transactionId").value.trim() }) }), d = await readApiResponse(r);
                 const lines = ["Reservation status: " + d.status, "Receipt reference: " + (d.receiptReference || "not issued"), "Student: " + d.student.name, "Email: " + d.student.email, "Phone: " + d.student.phone, "Hours: " + d.hours, "Amount due: ₦" + Number(d.amountDue).toFixed(2), "Amount paid: " + d.currency + " " + Number(d.amountPaid).toFixed(2), "Method: " + d.paymentType, "Flutterwave ID: " + d.transactionId, "Transaction reference: " + d.transactionReference]; status("verifyStatus", lines.join("\n"), !!d.verified); $("load").click()
-            } catch (e) { status("verifyStatus", e.message, false) }
+            } catch (e) { status("verifyStatus", formatApiError(e), false) }
         };
         $("clearToken").onclick = () => { $("token").value = ""; status("loadStatus", "Administrator token cleared from this page.", true) };
     </script>

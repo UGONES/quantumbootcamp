@@ -1,3 +1,7 @@
+## v1.2.2 validation
+- Admin structured-error formatter added and included in project smoke checks.
+- Run `npm run check:project` after extracting the ZIP.
+
 # Build and validation report — v1.2.1
 
 ## v1.2.1 changes and checks completed

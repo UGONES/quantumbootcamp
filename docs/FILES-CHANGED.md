@@ -1,3 +1,8 @@
+## v1.2.2 incremental update
+- `admin.html`: added structured API error formatting for nested/string/object error payloads.
+- `scripts/check-project.mjs`: added regression checks for structured error formatting.
+- `package.json`: version updated to 1.2.2.
+
 # Files changed in v1.2.0
 
 ## Updated existing files
