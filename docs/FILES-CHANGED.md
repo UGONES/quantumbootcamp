@@ -1,3 +1,8 @@
+## v1.2.3 runtime fix
+- `package.json` — declared `"type": "module"` and advanced version to 1.2.3 so Vercel Node.js treats generated API `.js` files as ES modules.
+- `scripts/check-project.mjs` — verifies the ES module declaration remains present.
+- `CHANGELOG.md` and `BUILD-REPORT.md` — documented the runtime fix and validation.
+
 ## v1.2.2 incremental update
 - `admin.html`: added structured API error formatting for nested/string/object error payloads.
 - `scripts/check-project.mjs`: added regression checks for structured error formatting.

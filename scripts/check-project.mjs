@@ -19,6 +19,9 @@ for (const file of required) {
   if (!fs.existsSync(path.join(root, file))) errors.push(`Missing required project file: ${file}`);
 }
 
+const packageConfig = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+if (packageConfig.type !== "module") errors.push('package.json must declare "type": "module" so Vercel runs transpiled API files as ES modules.');
+
 for (const file of ["package.json", "manifest.json", "vercel.json"]) {
   try { JSON.parse(fs.readFileSync(path.join(root, file), "utf8")); }
   catch (error) { errors.push(`${file} is not valid JSON: ${error.message}`); }

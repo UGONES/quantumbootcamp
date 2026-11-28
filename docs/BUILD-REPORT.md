@@ -31,3 +31,10 @@
 6. Confirm programme details and legal/policy disclosures before accepting live payments.
 
 This package is not a claim of successful live payment processing or production deployment.
+
+
+## v1.2.3 — Vercel runtime module correction
+- Root cause identified from production Vercel logs: the generated `/var/task/api/admin-reservations.js` contained ES module `import` syntax but Node loaded it as CommonJS.
+- Corrected by setting `"type": "module"` in the root `package.json`; this applies consistently to all TypeScript API functions after Vercel transpilation.
+- Added a regression check in `scripts/check-project.mjs`.
+- Local smoke check validates project files and the module declaration. Production execution still requires deploying this release to Vercel.

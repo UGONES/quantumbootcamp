@@ -1,3 +1,8 @@
+## 1.2.3 — Vercel API module-runtime fix
+- Declared the project as an ES module package (`"type": "module"`) so Vercel's transpiled `.js` API functions can execute their `import` statements.
+- Added a project smoke check to prevent removal of the module declaration.
+- This addresses the Vercel runtime crash `SyntaxError: Cannot use import statement outside a module` reported by the administrator reservations endpoint.
+
 ## v1.2.2
 - Fixed admin error rendering when an API returns a structured JSON error object; the page now displays its message/details instead of `[object Object]`.
 
