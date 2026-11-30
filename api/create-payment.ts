@@ -7,7 +7,7 @@ import {
   MAX_SEATS,
   normalizeNigerianPhone,
   signReference
-} from "./_lib/payment";
+} from "./_lib/payment.js";
 
 const allowedRoles = new Set(["Student", "Lecturer", "Other"]);
 const allowedGoals = new Set([

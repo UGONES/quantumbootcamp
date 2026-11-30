@@ -4,7 +4,7 @@ import {
   fetchFlutterwaveTransaction,
   readSignedReference,
   safeEqual
-} from "./_lib/payment";
+} from "./_lib/payment.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
