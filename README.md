@@ -1,4 +1,4 @@
-# Quantum Eagles Bootcamp Website — v1.2.0
+# Quantum Eagles Bootcamp Website — v1.2.5
 
 A static, responsive bootcamp website with a Vercel TypeScript API, Flutterwave hosted checkout, Neon PostgreSQL reservation ledger, paid-receipt verification, and a private administrator register.
 
@@ -159,4 +159,4 @@ A real payment test still requires valid Flutterwave test credentials, a reachab
 
 ## Launch details that still require organiser confirmation
 
-The supplied flyer currently contains placeholders for the phone/WhatsApp number, exact venue and programme start date. The source email is `quantumeagles.offcial@gmail.com`; confirm that spelling is intentional before publication. The cancellation, refund, rescheduling and missed-session policy also needs an organiser-approved final version. These facts have deliberately not been invented in the project.
+The flyer and registration page now publish the confirmed phone/WhatsApp contact `09033064526` and venue `Faculty Building, EHS Classroom 1, Okofia, Nnewi, Anambra State`. The cohort start date is still to be announced. The source email is `quantumeagles.offcial@gmail.com`; confirm that spelling is intentional before relying on it. The cancellation, refund, rescheduling and missed-session policy still needs an organiser-approved written version before live payments are accepted.

@@ -1,4 +1,4 @@
-const CACHE = "qe-bootcamp-static-v4";
+const CACHE = "qe-bootcamp-static-v5";
 const FILES = [
   "/",
   "/register",
